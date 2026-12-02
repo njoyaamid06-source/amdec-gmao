@@ -1,0 +1,36 @@
+# secrets et configuration locale
+.env
+.env.*
+!.env.example
+!.env.prod.example
+deploy/*.env
+*.pem
+*.key
+*.keystore
+*.jks
+google-services.json
+
+# dépendances et builds
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# données locales
+backups/
+*.sql.gz
+pgdata/
+
+# outils
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+cloudflared.exe
+maj-production.zip

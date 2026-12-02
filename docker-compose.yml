@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev
+      POSTGRES_DB: gmao
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gmao"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      # connexion avec le rôle NON-superuser (la RLS ne s'applique pas aux superusers)
+      DATABASE_URL: postgresql://gmao_app:gmao_app_dev@db:5432/gmao
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/srv/app
+
+  ihm:
+    build: ./IHM_Gmao
+    environment:
+      # le navigateur appelle /api sur l'adresse de la page ; Next transmet au backend (réseau interne Docker)
+      BACKEND_URL: http://backend:8000
+      WATCHPACK_POLLING: "true"
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./IHM_Gmao:/app
+      - /app/node_modules
+      - /app/.next
+
+volumes:
+  pgdata:

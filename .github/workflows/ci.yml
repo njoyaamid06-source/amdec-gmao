@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend (FastAPI + PostgreSQL RLS)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_dev
+          POSTGRES_DB: gmao
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gmao"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://gmao_app:gmao_app_dev@localhost:5432/gmao
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+      LLM_PROVIDER: mock
+      LLM_API_KEY: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Charger le schéma de la base
+        run: PGPASSWORD=postgres_dev psql -h localhost -U postgres -d gmao -v ON_ERROR_STOP=1 -f db/schema.sql
+      - name: Installer les dépendances
+        run: pip install -r backend/requirements.txt pytest httpx
+      - name: Tests d'intégration
+        working-directory: backend
+        run: python -m pytest -q app/tests
+
+  frontend:
+    name: Interface (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: IHM_Gmao
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: IHM_Gmao/package-lock.json
+      - run: npm ci
+      - name: Vérification des types
+        run: npx tsc --noEmit
+      - name: Build de production
+        run: npm run build

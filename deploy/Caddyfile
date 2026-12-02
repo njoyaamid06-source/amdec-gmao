@@ -1,0 +1,27 @@
+# Caddy : point d'entrée unique. Obtient et renouvelle tout seul le certificat HTTPS (Let's Encrypt).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "microphone=(), geolocation=()"
+		-Server
+	}
+
+	# /api/... -> backend (le préfixe /api est retiré)
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+
+	# tout le reste -> interface
+	handle {
+		reverse_proxy ihm:3000
+	}
+}

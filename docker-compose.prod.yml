@@ -1,0 +1,82 @@
+# Production : seul Caddy est exposé sur Internet (ports 80 et 443). La base, le backend et l'interface restent
+# sur le réseau interne de Docker.
+#   docker compose -f docker-compose.prod.yml up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: gmao
+      GMAO_APP_PASSWORD: ${GMAO_APP_PASSWORD:?définir GMAO_APP_PASSWORD dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/02_app_password.sh:/docker-entrypoint-initdb.d/02_app_password.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gmao"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    # --proxy-headers : lit l'adresse réelle du visiteur transmise par Caddy (limitation de débit)
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql://gmao_app:${GMAO_APP_PASSWORD}@db:5432/gmao
+      JWT_SECRET: ${JWT_SECRET:?définir JWT_SECRET dans .env}
+      PUBLIC_BASE_URL: https://${DOMAIN:?définir DOMAIN dans .env}
+      CORS_ORIGINS: https://${DOMAIN}
+      # Assistant IA : sans clé, il est simplement désactivé
+      LLM_PROVIDER: ${LLM_PROVIDER:-mistral}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-mistral-small-latest}
+      AI_USER_DAILY_LIMIT: ${AI_USER_DAILY_LIMIT:-60}
+      AI_ORG_DAILY_LIMIT: ${AI_ORG_DAILY_LIMIT:-300}
+      # Abonnement : sans clés Stripe, seul le paiement en ligne est indisponible
+      TRIAL_DAYS: ${TRIAL_DAYS:-30}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_ID: ${STRIPE_PRICE_ID:-}
+      PLAN_PRICE_LABEL: ${PLAN_PRICE_LABEL:-}
+      DEMO_MODE: ${DEMO_MODE:-off}
+      DEMO_RESET_HOURS: ${DEMO_RESET_HOURS:-24}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ihm:
+    build:
+      context: ./IHM_Gmao
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?définir ACME_EMAIL dans .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - ihm
+      - backend
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
