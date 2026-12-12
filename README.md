@@ -9,7 +9,9 @@ Interface en français.
 
 ## Essayer la démo
 
-Sur un serveur en mode démonstration (`DEMO_MODE=on`), la page de connexion propose **« Essayer la démo, sans compte »** :
+**Démo en ligne : https://amdec-demo.duckdns.org**
+
+Sur la page de connexion, cliquer sur **« Essayer la démo, sans compte »** (aucun compte à créer) :
 une entreprise fictive avec 16 machines, 3 mois d'historique de pannes, des plans préventifs, des demandes à traiter et
 des indicateurs. Trois profils : responsable maintenance, technicien (mobile), opérateur. Les données sont remises à zéro
 chaque jour ; la gestion des comptes et l'abonnement sont désactivés dans la démo.
@@ -59,8 +61,10 @@ cp .env.example .env     # puis remplacer JWT_SECRET par une longue valeur aléa
 docker compose up --build
 ```
 
-- Interface : http://localhost:3000
-- API et documentation interactive : http://localhost:8000/docs
+Une fois lancé sur votre ordinateur (ces adresses ne fonctionnent que sur votre propre machine ; pour voir le projet en ligne, utilisez la démo ci-dessus) :
+
+- Interface : `http://localhost:3000`
+- API et documentation interactive : `http://localhost:8000/docs`
 
 Au premier lancement, créer un espace d'entreprise depuis la page d'inscription. L'assistant IA et le paiement sont
 **facultatifs** : sans clés, le reste de l'application fonctionne normalement.
