@@ -75,7 +75,7 @@ export default function EquipmentsPage() {
       {!items && !error && <p className="text-sub">Chargement…</p>}
 
       {items && items.length === 0 && (
-        <div className="rounded-md border border-dashed border-[#8A948B] p-8">
+        <div className="rounded-md border border-dashed border-slate-300 p-8">
           <p className="font-medium">{filtering ? "Aucun équipement ne correspond à votre recherche." : "Aucun équipement pour le moment."}</p>
           {!filtering && (
             <p className="mt-1 max-w-prose text-sub">
@@ -87,7 +87,7 @@ export default function EquipmentsPage() {
       )}
 
       {items && items.length > 0 && (
-        <ul className="divide-y divide-line rounded-md border border-line bg-white">
+        <ul className="divide-y divide-line rounded-xl border border-line bg-white shadow-card">
           {items.map((e) => (
             <li key={e.id}>
               <Link href={`/equipements/${e.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3.5 hover:bg-paper">

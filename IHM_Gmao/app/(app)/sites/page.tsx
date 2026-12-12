@@ -43,9 +43,9 @@ export default function SitesPage() {
       <div className="grid max-w-4xl gap-8 md:grid-cols-2">
         <section>
           {!sites && !error && <p className="text-sub">Chargement…</p>}
-          {sites && sites.length === 0 && <p className="rounded-md border border-dashed border-[#8A948B] p-6 text-sub">Aucun site pour le moment. Ajoutez le premier avec le formulaire.</p>}
+          {sites && sites.length === 0 && <p className="rounded-md border border-dashed border-slate-300 p-6 text-sub">Aucun site pour le moment. Ajoutez le premier avec le formulaire.</p>}
           {sites && sites.length > 0 && (
-            <ul className="divide-y divide-line rounded-md border border-line bg-white">
+            <ul className="divide-y divide-line rounded-xl border border-line bg-white shadow-card">
               {sites.map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div>

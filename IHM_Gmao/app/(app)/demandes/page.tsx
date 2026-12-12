@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { DeleteButton } from "@/components/DeleteButton";
-import { Button, ErrorNote, Field, PageHeader, inputCls } from "@/components/ui";
+import { Button, ErrorNote, Field, PageHeader, Pill, inputCls } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { timeAgo } from "@/lib/format";
@@ -86,7 +86,7 @@ export default function RequestsPage() {
             key={f.key}
             onClick={() => setFilter(f.key)}
             aria-pressed={filter === f.key}
-            className={`min-h-11 rounded-md px-4 text-sm font-medium ${filter === f.key ? "bg-nav text-white" : "border border-[#8A948B] bg-white hover:bg-paper"}`}
+            className={`min-h-11 rounded-md px-4 text-sm font-medium ${filter === f.key ? "bg-nav text-white" : "border border-slate-300 bg-white hover:bg-paper"}`}
           >
             {f.label}
           </button>
@@ -97,14 +97,14 @@ export default function RequestsPage() {
       {!items && !error && <p className="text-sub">Chargement…</p>}
 
       {items && items.length === 0 && (
-        <div className="rounded-md border border-dashed border-[#8A948B] p-8">
+        <div className="rounded-md border border-dashed border-slate-300 p-8">
           <p className="font-medium">{filter === "new" ? "Rien à traiter pour le moment." : "Aucune demande dans cette liste."}</p>
           <p className="mt-1 max-w-prose text-sub">Les signalements arrivent ici dès qu'un opérateur scanne le QR code d'une machine.</p>
         </div>
       )}
 
       {items && items.length > 0 && (
-        <ul className="divide-y divide-line rounded-md border border-line bg-white">
+        <ul className="divide-y divide-line rounded-xl border border-line bg-white shadow-card">
           {items.map((r) => (
             <RequestRow key={r.id} r={r} isAdmin={!!isAdmin} assignees={assignees} habilitations={habilitations} onDone={done} />
           ))}
@@ -170,8 +170,8 @@ function RequestRow({
     <li className="px-4 py-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{r.equipment_name}</span>
-        <span className={`rounded-full px-2.5 py-0.5 text-sm ${PRIORITY_STYLE[r.priority]}`}>{PRIORITY_LABEL[r.priority]}</span>
-        {r.status !== "new" && <span className={`rounded-full px-2.5 py-0.5 text-sm ${REQUEST_STATUS_STYLE[r.status]}`}>{REQUEST_STATUS_LABEL[r.status]}</span>}
+        <Pill className={PRIORITY_STYLE[r.priority]}>{PRIORITY_LABEL[r.priority]}</Pill>
+        {r.status !== "new" && <Pill className={REQUEST_STATUS_STYLE[r.status]}>{REQUEST_STATUS_LABEL[r.status]}</Pill>}
       </div>
       <p className="mt-1.5 whitespace-pre-line">{r.description}</p>
       <p className="mt-1.5 text-sm text-sub">{[r.requester_name, r.requester_contact, timeAgo(r.created_at)].filter(Boolean).join(", ")}</p>
@@ -288,7 +288,7 @@ function NewRequestForm({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="mb-6 flex max-w-2xl flex-col gap-4 rounded-md border border-line bg-white p-5">
+    <form onSubmit={submit} className="mb-6 flex max-w-2xl flex-col gap-4 rounded-xl border border-line bg-white shadow-card p-5">
       <h2 className="text-lg font-semibold">Nouvelle demande</h2>
       <Field label="Machine concernée" htmlFor="eq">
         <select id="eq" required value={f.equipment_id} onChange={(e) => setF({ ...f, equipment_id: e.target.value })} className={inputCls}>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PriorityBadge, WoStatusBadge } from "@/components/badges";
+import { Icon } from "@/components/Icon";
 import { PageHeader } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -17,6 +18,9 @@ const FILTERS = [
   { key: "waiting_part", label: "En attente de pièce" },
   { key: "closed", label: "Clôturés" },
 ];
+
+const COLS = "md:grid-cols-[5rem_minmax(0,1fr)_9.5rem_7rem_9rem_11rem]";
+const EDGE: Record<string, string> = { critical: "border-l-red-500", high: "border-l-orange-400", normal: "border-l-transparent", low: "border-l-transparent" };
 
 export default function WorkOrdersPage() {
   const { user } = useAuth();
@@ -46,14 +50,14 @@ export default function WorkOrdersPage() {
     api<WorkOrder[]>(`/work-orders?${p}`).then((d) => { setItems(d); setError(null); }).catch((e) => setError(e.message));
   }, [status, mine, overdue, reload]);
 
-  const chip = (active: boolean) => `min-h-11 rounded-md px-4 text-sm font-medium ${active ? "bg-nav text-white" : "border border-[#8A948B] bg-white hover:bg-paper"}`;
+  const chip = (active: boolean) => `min-h-10 rounded-full px-4 text-sm font-medium transition-colors ${active ? "bg-ink text-white shadow-sm" : "border border-slate-300 bg-white text-ink hover:bg-mist"}`;
 
   return (
     <>
       <PageHeader
         title="Ordres de travail"
         subtitle={items ? `${items.length} ordre${items.length > 1 ? "s" : ""}` : undefined}
-        actions={<Link href="/ordres/nouveau" className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-white hover:bg-accentdark">Nouvel ordre</Link>}
+        actions={<Link href="/ordres/nouveau" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accentdark"><Icon name="plus" size={17} />Nouvel ordre</Link>}
       />
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filtres">
         {FILTERS.map((f) => (
@@ -67,32 +71,36 @@ export default function WorkOrdersPage() {
       {error && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-danger">{error}</p>}
       {!items && !error && <p className="text-sub">Chargement…</p>}
       {items && items.length === 0 && (
-        <div className="rounded-md border border-dashed border-[#8A948B] p-8">
+        <div className="rounded-md border border-dashed border-slate-300 p-8">
           <p className="font-medium">Aucun ordre de travail dans cette liste.</p>
           <p className="mt-1 max-w-prose text-sub">Ils se créent depuis une demande d'intervention acceptée, depuis un plan préventif, ou avec le bouton « Nouvel ordre ».</p>
         </div>
       )}
       {items && items.length > 0 && (
-        <ul className="divide-y divide-line rounded-md border border-line bg-white">
-          {items.map((w) => (
-            <li key={w.id}>
-              <Link href={`/ordres/${w.id}`} className="block px-4 py-3.5 hover:bg-paper">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">OT-{w.number}</span>
-                  <span className="font-medium">{w.title}</span>
-                </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-sub">
-                  <WoStatusBadge status={w.status} />
-                  <PriorityBadge priority={w.priority} />
-                  <span>{KIND_LABEL[w.kind]}</span>
-                  {w.equipment_name && <span>{w.equipment_name}</span>}
-                  <span>{w.assignee_name ?? "Non assigné"}</span>
-                  {w.due_date && <span className={w.is_overdue ? "font-semibold text-danger" : ""}>{w.is_overdue ? "En retard, " : "Échéance "}{fmtDate(w.due_date)}</span>}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
+          <div className={`hidden ${COLS} items-center gap-4 border-b border-line bg-mist px-5 py-2.5 text-xs font-medium uppercase tracking-wide text-sub md:grid`}>
+            <span>N°</span><span>Intervention</span><span>État</span><span>Priorité</span><span>Assigné à</span><span>Échéance</span>
+          </div>
+          <ul className="divide-y divide-line">
+            {items.map((w) => (
+              <li key={w.id}>
+                <Link href={`/ordres/${w.id}`} className={`relative block border-l-4 px-5 py-3.5 transition-colors hover:bg-mist md:grid ${COLS} md:items-center md:gap-4 ${EDGE[w.priority]}`}>
+                  <span className="font-semibold text-sub md:text-ink">OT-{w.number}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{w.title}</span>
+                    <span className="block truncate text-sm text-sub">{KIND_LABEL[w.kind]}{w.equipment_name ? ` · ${w.equipment_name}` : ""}</span>
+                  </span>
+                  <span className="mt-2 flex flex-wrap items-center gap-2 md:mt-0 md:contents">
+                    <span><WoStatusBadge status={w.status} /></span>
+                    <span><PriorityBadge priority={w.priority} /></span>
+                    <span className="text-sm text-sub md:text-ink">{w.assignee_name ?? "Non assigné"}</span>
+                    {w.due_date ? <span className={`text-sm ${w.is_overdue ? "font-semibold text-danger" : "text-sub md:text-ink"}`}>{w.is_overdue ? "En retard · " : ""}{fmtDate(w.due_date)}</span> : <span className="text-sm text-sub">·</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </>
   );

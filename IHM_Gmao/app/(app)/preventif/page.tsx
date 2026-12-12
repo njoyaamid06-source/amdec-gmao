@@ -50,13 +50,13 @@ export default function PreventivePage() {
 
       {!plans && !error && <p className="text-sub">Chargement…</p>}
       {plans && plans.length === 0 && (
-        <div className="rounded-md border border-dashed border-[#8A948B] p-8">
+        <div className="rounded-md border border-dashed border-slate-300 p-8">
           <p className="font-medium">Aucun plan préventif pour le moment.</p>
           <p className="mt-1 max-w-prose text-sub">Un plan décrit une opération qui revient : graissage tous les 30 jours, vidange toutes les 500 heures de marche. {isAdmin ? "Créez le premier avec « Nouveau plan »." : ""}</p>
         </div>
       )}
       {plans && plans.length > 0 && (
-        <ul className="divide-y divide-line rounded-md border border-line bg-white">
+        <ul className="divide-y divide-line rounded-xl border border-line bg-white shadow-card">
           {plans.map((p) => (
             <li key={p.id} className={`px-4 py-4 ${p.is_active ? "" : "opacity-60"}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -143,7 +143,7 @@ function NewPlan({ onCreated }: { onCreated: () => void }) {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   return (
-    <form onSubmit={submit} className="mb-6 flex max-w-2xl flex-col gap-4 rounded-md border border-line bg-white p-5">
+    <form onSubmit={submit} className="mb-6 flex max-w-2xl flex-col gap-4 rounded-xl border border-line bg-white shadow-card p-5">
       <h2 className="text-lg font-semibold">Nouveau plan préventif</h2>
       {templates.length > 0 && (
         <Field label="Partir d'un modèle" htmlFor="tpl" hint="Facultatif. Remplit le formulaire, que vous pouvez ensuite adapter.">

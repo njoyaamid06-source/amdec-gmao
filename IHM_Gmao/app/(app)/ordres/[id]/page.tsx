@@ -97,9 +97,9 @@ export default function WorkOrderPage() {
 
         </div>
         <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          {wo.description && <p className="whitespace-pre-line rounded-md border border-line bg-white p-4">{wo.description}</p>}
+          {wo.description && <p className="whitespace-pre-line rounded-xl border border-line bg-white shadow-card p-4">{wo.description}</p>}
 
-          <section className="rounded-md border border-line bg-white p-4">
+          <section className="rounded-xl border border-line bg-white shadow-card p-4">
             <h2 className="mb-1 font-semibold">Checklist</h2>
             {wo.checklist.length === 0 && <p className="text-sub">Aucun point.</p>}
             <ul>
@@ -123,7 +123,7 @@ export default function WorkOrderPage() {
             {canWork && <AddLine label="Ajouter un point" placeholder="Nouveau point de checklist" onAdd={(v) => post("/checklist", { label: v })} />}
           </section>
 
-          <section className="rounded-md border border-line bg-white p-4">
+          <section className="rounded-xl border border-line bg-white shadow-card p-4">
             <h2 className="mb-1 font-semibold">Temps passé : {fmtMinutes(wo.total_minutes)}</h2>
             <ul className="divide-y divide-line">
               {wo.time_entries.map((t) => (
@@ -136,7 +136,7 @@ export default function WorkOrderPage() {
             {canWork && <TimeForm busy={busy} onAdd={(minutes, note) => post("/time", { minutes, note: note || null })} />}
           </section>
 
-          <section className="rounded-md border border-line bg-white p-4">
+          <section className="rounded-xl border border-line bg-white shadow-card p-4">
             <h2 className="mb-1 font-semibold">Pièces utilisées</h2>
             {wo.parts.length === 0 && <p className="text-sub">Aucune pièce.</p>}
             <ul className="divide-y divide-line">
@@ -151,12 +151,12 @@ export default function WorkOrderPage() {
           </section>
 
           {locked && wo.closing_comment && (
-            <section className="rounded-md border border-line bg-white p-4"><h2 className="mb-1 font-semibold">Commentaire de clôture</h2><p className="whitespace-pre-line">{wo.closing_comment}</p></section>
+            <section className="rounded-xl border border-line bg-white shadow-card p-4"><h2 className="mb-1 font-semibold">Commentaire de clôture</h2><p className="whitespace-pre-line">{wo.closing_comment}</p></section>
           )}
         </div>
 
         <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2">
-          <dl className="divide-y divide-line rounded-md border border-line bg-white text-sm">
+          <dl className="divide-y divide-line rounded-xl border border-line bg-white shadow-card text-sm">
             {([
               ["Machine", wo.equipment_name],
               ["Assigné à", wo.assignee_name ?? "Non assigné"],
@@ -236,7 +236,7 @@ function CloseForm({ failure, busy, onClose, onCancel }: { failure: boolean; bus
 function EditForm({ wo, users, busy, onSave, onCancel }: { wo: WorkOrderDetail; users: UserItem[]; busy: boolean; onSave: (b: Record<string, unknown>) => void; onCancel: () => void }) {
   const [f, setF] = useState({ assigned_to: wo.assigned_to ?? "", due_date: wo.due_date ?? "", scheduled_for: wo.scheduled_for ?? "", priority: wo.priority });
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSave({ assigned_to: f.assigned_to || null, due_date: f.due_date || null, scheduled_for: f.scheduled_for || null, priority: f.priority }); }} className="flex flex-col gap-4 rounded-md border border-line bg-white p-4">
+    <form onSubmit={(e) => { e.preventDefault(); onSave({ assigned_to: f.assigned_to || null, due_date: f.due_date || null, scheduled_for: f.scheduled_for || null, priority: f.priority }); }} className="flex flex-col gap-4 rounded-xl border border-line bg-white shadow-card p-4">
       <Field label="Assigner à" htmlFor="e-as">
         <select id="e-as" value={f.assigned_to} onChange={(e) => setF({ ...f, assigned_to: e.target.value })} className={inputCls}>
           <option value="">Non assigné</option>

@@ -36,9 +36,9 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
 };
 
 export const PRIORITY_STYLE: Record<Priority, string> = {
-  low: "bg-slate-50 text-slate-600 ring-1 ring-slate-200",
+  low: "bg-slate-50 text-slate-600",
   normal: "bg-slate-100 text-slate-700",
-  high: "bg-orange-50 text-orange-900",
+  high: "bg-orange-50 text-orange-800",
   critical: "bg-red-50 text-red-800",
 };
 

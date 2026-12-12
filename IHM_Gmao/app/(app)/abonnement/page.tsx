@@ -62,11 +62,11 @@ function Content() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Abonnement" />
-      {back === "ok" && !subscribed && <p role="status" className="mb-4 rounded-md border border-line bg-white px-4 py-3">Merci ! Activation de votre abonnement en cours…</p>}
-      {back === "ok" && subscribed && <p role="status" className="mb-4 rounded-md border border-line bg-white px-4 py-3">Merci ! Votre abonnement est actif.</p>}
-      {back === "annule" && <p role="status" className="mb-4 rounded-md border border-line bg-white px-4 py-3">Paiement annulé : rien n'a été débité.</p>}
+      {back === "ok" && !subscribed && <p role="status" className="mb-4 rounded-xl border border-line bg-white shadow-card px-4 py-3">Merci ! Activation de votre abonnement en cours…</p>}
+      {back === "ok" && subscribed && <p role="status" className="mb-4 rounded-xl border border-line bg-white shadow-card px-4 py-3">Merci ! Votre abonnement est actif.</p>}
+      {back === "annule" && <p role="status" className="mb-4 rounded-xl border border-line bg-white shadow-card px-4 py-3">Paiement annulé : rien n'a été débité.</p>}
 
-      <section className="rounded-md border border-line bg-white p-5">
+      <section className="rounded-xl border border-line bg-white shadow-card p-5">
         <h2 className="text-xl font-semibold">{status.title}</h2>
         <p className="mt-2">{status.text}</p>
         {b.price_label && !subscribed && <p className="mt-3 text-lg font-semibold">{b.price_label}</p>}

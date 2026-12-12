@@ -67,7 +67,7 @@ export function DeleteButton({
             {message && <p className="mt-2 text-sub">{message}</p>}
             {error && <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button ref={cancelRef} type="button" disabled={busy} onClick={() => setOpen(false)} className="min-h-12 rounded-md border border-[#8A948B] px-4 text-sm font-semibold hover:bg-paper disabled:opacity-50">Annuler</button>
+              <button ref={cancelRef} type="button" disabled={busy} onClick={() => setOpen(false)} className="min-h-12 rounded-md border border-slate-300 px-4 text-sm font-semibold hover:bg-paper disabled:opacity-50">Annuler</button>
               <button type="button" disabled={busy} onClick={confirm} className="min-h-12 rounded-md bg-danger px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50">{busy ? "Suppression…" : confirmLabel}</button>
             </div>
           </div>

@@ -114,18 +114,18 @@ export default function AssistantPage() {
       />
 
       {enabled === false && (
-        <p role="status" className="rounded-md border border-line bg-white px-4 py-3 text-sub">
+        <p role="status" className="rounded-xl border border-line bg-white shadow-card px-4 py-3 text-sub">
           L'assistant n'est pas activé sur ce serveur : l'administrateur technique doit renseigner la clé du service d'IA (<code>LLM_API_KEY</code>).
         </p>
       )}
 
       <div className="flex flex-col gap-4" aria-live="polite">
         {turns.length === 0 && enabled && (
-          <div className="rounded-md border border-line bg-white p-4">
+          <div className="rounded-xl border border-line bg-white shadow-card p-4">
             <p className="mb-3 text-sub">Par exemple :</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((s) => (
-                <button key={s} onClick={() => void send(s)} className="min-h-11 rounded-full border border-[#8A948B] bg-white px-4 text-sm hover:bg-paper">
+                <button key={s} onClick={() => void send(s)} className="min-h-11 rounded-full border border-slate-300 bg-white px-4 text-sm hover:bg-paper">
                   {s}
                 </button>
               ))}
@@ -173,7 +173,7 @@ export default function AssistantPage() {
 function ProposalCard({ p, state, onValidate, onDismiss }: { p: Proposal; state?: ProposalState; onValidate: () => void; onDismiss: () => void }) {
   if (state?.kind === "dismissed") return <p className="mt-3 text-sm text-sub">Proposition ignorée : « {p.title} ».</p>;
   return (
-    <div className="mt-3 rounded-md border border-[#8A948B] bg-paper p-3 text-ink">
+    <div className="mt-3 rounded-md border border-slate-300 bg-paper p-3 text-ink">
       <p className="text-sm font-semibold text-sub">Proposition d'ordre de travail</p>
       <p className="mt-1 font-semibold">{p.title}</p>
       {p.description && <p className="mt-1 whitespace-pre-wrap text-sm">{p.description}</p>}

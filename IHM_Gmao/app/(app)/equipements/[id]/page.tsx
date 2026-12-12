@@ -87,7 +87,7 @@ export default function EquipmentPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         <section className="print:hidden">
-          <dl className="divide-y divide-line rounded-md border border-line bg-white">
+          <dl className="divide-y divide-line rounded-xl border border-line bg-white shadow-card">
             {details.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 px-4 py-3">
                 <dt className="text-sub">{k}</dt>
@@ -95,7 +95,7 @@ export default function EquipmentPage() {
               </div>
             ))}
           </dl>
-          {eq.notes && <p className="mt-4 whitespace-pre-line rounded-md border border-line bg-white p-4">{eq.notes}</p>}
+          {eq.notes && <p className="mt-4 whitespace-pre-line rounded-xl border border-line bg-white shadow-card p-4">{eq.notes}</p>}
           {isAdmin && (
             <div className="mt-6 border-t border-line pt-4">
               <DeleteButton label="Supprimer cet équipement" title={`Supprimer « ${eq.name} » ?`}

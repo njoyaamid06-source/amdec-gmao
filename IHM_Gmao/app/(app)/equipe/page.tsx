@@ -41,7 +41,7 @@ export default function TeamPage() {
 
       {!users && !error && <p className="text-sub">Chargement…</p>}
       {users && (
-        <ul className="mb-10 divide-y divide-line rounded-md border border-line bg-white">
+        <ul className="mb-10 divide-y divide-line rounded-xl border border-line bg-white shadow-card">
           {users.map((u) => (
             <li key={u.id} className={`px-4 py-4 ${u.is_active ? "" : "opacity-60"}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -128,7 +128,7 @@ function NewUser({ onCreated }: { onCreated: (name: string) => void }) {
     catch (x) { setError(x instanceof Error ? x.message : "Création impossible"); setBusy(false); }
   }
   return (
-    <form onSubmit={submit} className="mb-6 flex max-w-2xl flex-col gap-4 rounded-md border border-line bg-white p-5">
+    <form onSubmit={submit} className="mb-6 flex max-w-2xl flex-col gap-4 rounded-xl border border-line bg-white shadow-card p-5">
       <h2 className="text-lg font-semibold">Nouveau compte</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nom complet" htmlFor="u-name"><input id="u-name" required minLength={2} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} className={inputCls} /></Field>
@@ -156,7 +156,7 @@ function Catalog({ habs, onChanged }: { habs: Habilitation[]; onChanged: () => v
     <section className="max-w-2xl">
       <h2 className="mb-1 text-lg font-semibold">Catalogue des habilitations</h2>
       <p className="mb-3 text-sub">Les habilitations de votre entreprise : électrique, CACES, soudure... Elles servent à bloquer l'assignation d'un ordre à quelqu'un qui n'a pas le droit de l'effectuer.</p>
-      {habs.length > 0 && <ul className="mb-4 divide-y divide-line rounded-md border border-line bg-white">{habs.map((h) => <li key={h.id} className="flex items-center gap-3 px-4 py-2.5"><span className="w-24 font-semibold">{h.code}</span><span className="flex-1">{h.label}</span>
+      {habs.length > 0 && <ul className="mb-4 divide-y divide-line rounded-xl border border-line bg-white shadow-card">{habs.map((h) => <li key={h.id} className="flex items-center gap-3 px-4 py-2.5"><span className="w-24 font-semibold">{h.code}</span><span className="flex-1">{h.label}</span>
         <DeleteButton compact title={`Supprimer l'habilitation ${h.code} ?`} message="Elle sera aussi retirée des personnes qui l'ont. Impossible si un plan ou un ordre l'exige encore."
           onConfirm={async () => { await api(`/habilitations/${h.id}`, { method: "DELETE" }); onChanged(); }} /></li>)}</ul>}
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3">

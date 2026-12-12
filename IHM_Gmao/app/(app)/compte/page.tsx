@@ -42,7 +42,7 @@ export default function AccountPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Mon compte" />
-      <dl className="mb-8 grid grid-cols-[auto,1fr] gap-x-6 gap-y-2 rounded-md border border-line bg-white p-4">
+      <dl className="mb-8 grid grid-cols-[auto,1fr] gap-x-6 gap-y-2 rounded-xl border border-line bg-white shadow-card p-4">
         <dt className="text-sub">Nom</dt>
         <dd>{user.full_name}</dd>
         <dt className="text-sub">Adresse e-mail</dt>

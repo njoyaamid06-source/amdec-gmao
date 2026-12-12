@@ -44,7 +44,7 @@ export default function PlanningPage() {
       {error && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-danger">{error}</p>}
       {!orders && !error && <p className="text-sub">Chargement…</p>}
       {orders && (
-        <div className="overflow-x-auto rounded-md border border-line bg-white">
+        <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-card">
           <table className="w-full min-w-[56rem] table-fixed border-collapse text-sm">
             <caption className="sr-only">Ordres de travail de la semaine, par technicien et par jour</caption>
             <thead>
