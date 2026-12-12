@@ -5,6 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { PriorityBadge, WoStatusBadge } from "@/components/badges";
 import { DeleteButton } from "@/components/DeleteButton";
+import { Fold } from "@/components/Fold";
+import { Icon } from "@/components/Icon";
 import { Button, ErrorNote, Field, inputCls } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -65,14 +67,18 @@ export default function WorkOrderPage() {
 
   return (
     <>
-      <Link href="/ordres" className="text-sm text-sub underline underline-offset-4">Retour aux ordres de travail</Link>
-      <header className="mb-5 mt-3">
-        <div className="text-sm text-sub">OT-{wo.number} · {KIND_LABEL[wo.kind]}</div>
-        <h1 className="text-2xl font-semibold">{wo.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+      <Link href="/ordres" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-sub underline underline-offset-4"><Icon name="back" size={16} />Retour aux ordres de travail</Link>
+      <header className="mb-5 mt-1 rounded-2xl bg-gradient-to-br from-nav via-[#12304A] to-[#0F3D3A] p-4 text-white shadow-pop md:mt-3 md:rounded-none md:bg-none md:p-0 md:text-ink md:shadow-none">
+        <div className="text-sm text-slate-300 md:text-sub">OT-{wo.number} · {KIND_LABEL[wo.kind]}</div>
+        <h1 className="mt-1 text-xl font-semibold leading-snug md:text-2xl">{wo.title}</h1>
+        <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-2">
           <WoStatusBadge status={wo.status} />
           <PriorityBadge priority={wo.priority} />
           {wo.is_overdue && <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-sm text-danger">En retard</span>}
+        </div>
+        <div className="mt-3 flex flex-col gap-1.5 text-sm text-slate-300 md:hidden">
+          {wo.equipment_name && <span className="flex items-center gap-2"><Icon name="cog" size={16} />{wo.equipment_name}</span>}
+          {wo.due_date && <span className="flex items-center gap-2"><Icon name="clock" size={16} />Échéance {fmtDate(wo.due_date)}</span>}
         </div>
       </header>
 
@@ -99,8 +105,7 @@ export default function WorkOrderPage() {
         <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {wo.description && <p className="whitespace-pre-line rounded-xl border border-line bg-white shadow-card p-4">{wo.description}</p>}
 
-          <section className="rounded-xl border border-line bg-white shadow-card p-4">
-            <h2 className="mb-1 font-semibold">Checklist</h2>
+          <Fold icon="check" title="Checklist" meta={wo.checklist.length ? `${wo.checklist.filter((c) => c.is_done).length}/${wo.checklist.length}` : undefined} defaultOpen>
             {wo.checklist.length === 0 && <p className="text-sub">Aucun point.</p>}
             <ul>
               {wo.checklist.map((c) => (
@@ -121,10 +126,9 @@ export default function WorkOrderPage() {
               ))}
             </ul>
             {canWork && <AddLine label="Ajouter un point" placeholder="Nouveau point de checklist" onAdd={(v) => post("/checklist", { label: v })} />}
-          </section>
+          </Fold>
 
-          <section className="rounded-xl border border-line bg-white shadow-card p-4">
-            <h2 className="mb-1 font-semibold">Temps passé : {fmtMinutes(wo.total_minutes)}</h2>
+          <Fold icon="clock" title="Temps passé" meta={fmtMinutes(wo.total_minutes)}>
             <ul className="divide-y divide-line">
               {wo.time_entries.map((t) => (
                 <li key={t.id} className="flex items-center justify-between gap-3 py-2 text-sm"><span>{t.user_name}{t.note ? `, ${t.note}` : ""}</span>
@@ -134,10 +138,9 @@ export default function WorkOrderPage() {
               ))}
             </ul>
             {canWork && <TimeForm busy={busy} onAdd={(minutes, note) => post("/time", { minutes, note: note || null })} />}
-          </section>
+          </Fold>
 
-          <section className="rounded-xl border border-line bg-white shadow-card p-4">
-            <h2 className="mb-1 font-semibold">Pièces utilisées</h2>
+          <Fold icon="cog" title="Pièces utilisées" meta={wo.parts.length || undefined}>
             {wo.parts.length === 0 && <p className="text-sub">Aucune pièce.</p>}
             <ul className="divide-y divide-line">
               {wo.parts.map((p) => (
@@ -148,7 +151,7 @@ export default function WorkOrderPage() {
               ))}
             </ul>
             {canWork && <AddLine label="Ajouter une pièce" placeholder="Joint torique 40 mm" onAdd={(v) => post("/parts", { label: v, quantity: 1 })} />}
-          </section>
+          </Fold>
 
           {locked && wo.closing_comment && (
             <section className="rounded-xl border border-line bg-white shadow-card p-4"><h2 className="mb-1 font-semibold">Commentaire de clôture</h2><p className="whitespace-pre-line">{wo.closing_comment}</p></section>
@@ -156,7 +159,8 @@ export default function WorkOrderPage() {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2">
-          <dl className="divide-y divide-line rounded-xl border border-line bg-white shadow-card text-sm">
+          <Fold icon="user" title="Informations" defaultOpen={false}>
+          <dl className="-mx-1 divide-y divide-line text-sm">
             {([
               ["Machine", wo.equipment_name],
               ["Assigné à", wo.assignee_name ?? "Non assigné"],
@@ -170,6 +174,7 @@ export default function WorkOrderPage() {
               <div key={k} className="flex justify-between gap-3 px-3 py-2.5"><dt className="text-sub">{k}</dt><dd className="text-right font-medium">{v ?? <span className="font-normal text-sub">-</span>}</dd></div>
             ))}
           </dl>
+          </Fold>
 
           {isAdmin && !locked && (
             editing ? (

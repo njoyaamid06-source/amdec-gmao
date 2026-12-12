@@ -50,6 +50,7 @@ export default function WorkOrdersPage() {
     api<WorkOrder[]>(`/work-orders?${p}`).then((d) => { setItems(d); setError(null); }).catch((e) => setError(e.message));
   }, [status, mine, overdue, reload]);
 
+  const open = (items ?? []).filter((w) => w.status !== "closed" && w.status !== "cancelled");
   const chip = (active: boolean) => `min-h-10 rounded-full px-4 text-sm font-medium transition-colors ${active ? "bg-ink text-white shadow-sm" : "border border-slate-300 bg-white text-ink hover:bg-mist"}`;
 
   return (
@@ -57,9 +58,20 @@ export default function WorkOrdersPage() {
       <PageHeader
         title="Ordres de travail"
         subtitle={items ? `${items.length} ordre${items.length > 1 ? "s" : ""}` : undefined}
-        actions={<Link href="/ordres/nouveau" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accentdark"><Icon name="plus" size={17} />Nouvel ordre</Link>}
+        actions={<Link href="/ordres/nouveau" className="hidden min-h-11 md:inline-flex items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accentdark"><Icon name="plus" size={17} />Nouvel ordre</Link>}
       />
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filtres">
+      {items && (
+        <section aria-label="Synthèse" className="mb-4 rounded-2xl bg-gradient-to-br from-nav via-[#12304A] to-[#0F3D3A] p-4 text-white shadow-pop md:hidden">
+          <div className="text-sm font-medium text-slate-300">{mine ? "Mes interventions" : "Interventions"}</div>
+          <div className="mt-1 text-4xl font-bold tracking-tight">{open.length}<span className="ml-2 text-sm font-medium text-slate-300">ordre{open.length > 1 ? "s" : ""} ouvert{open.length > 1 ? "s" : ""}</span></div>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-xs text-slate-300">
+            <div className="rounded-xl bg-white/10 px-3 py-2"><b className="block text-xl text-white">{items.filter((w) => w.status === "open").length}</b>À faire</div>
+            <div className="rounded-xl bg-white/10 px-3 py-2"><b className="block text-xl text-white">{items.filter((w) => w.status === "in_progress").length}</b>En cours</div>
+            <div className="rounded-xl bg-red-400/20 px-3 py-2"><b className="block text-xl text-red-200">{items.filter((w) => w.is_overdue).length}</b>En retard</div>
+          </div>
+        </section>
+      )}
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap" role="group" aria-label="Filtres">
         {FILTERS.map((f) => (
           <button key={f.key} onClick={() => setStatus(f.key)} aria-pressed={status === f.key} className={chip(status === f.key)}>{f.label}</button>
         ))}
@@ -102,6 +114,9 @@ export default function WorkOrdersPage() {
           </ul>
         </div>
       )}
+      <Link href="/ordres/nouveau" aria-label="Nouvel ordre" className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-10 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-pop active:bg-accentdark md:hidden print:hidden">
+        <Icon name="plus" size={26} />
+      </Link>
     </>
   );
 }

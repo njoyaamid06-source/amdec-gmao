@@ -21,6 +21,8 @@ const PATHS: Record<string, string> = {
   plus: "M12 5v14M5 12h14",
   search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  chevron: "M9 6l6 6-6 6",
+  back: "M19 12H5M11 6l-6 6 6 6",
   bolt: "M13 2L3 14h8l-1 8 10-12h-8z",
   shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
 };

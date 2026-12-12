@@ -48,3 +48,16 @@ export function OfflineBadge({ dark = true }: { dark?: boolean }) {
   if (s.preparedAt) return <span className={`text-xs ${sub}`}>● Prêt hors ligne · {hhmm(s.preparedAt)}</span>;
   return <span className={`text-xs ${sub}`}>Préparation hors ligne…</span>;
 }
+
+/** Pastille compacte « En ligne / Hors ligne » pour le bandeau du téléphone. */
+export function OnlinePill() {
+  const s = useOfflineState();
+  const on = s.reachable;
+  return (
+    <span role="status" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${on ? "bg-emerald-400/15 text-emerald-300" : "bg-amber-400/20 text-amber-300"}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${on ? "bg-emerald-400" : "bg-amber-300"}`} />
+      {on ? "En ligne" : "Hors ligne"}
+      {s.pending > 0 && <span className="text-white/80"> · {s.pending}</span>}
+    </span>
+  );
+}

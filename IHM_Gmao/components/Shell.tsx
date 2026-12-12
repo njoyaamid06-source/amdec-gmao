@@ -10,7 +10,7 @@ import type { InterventionRequest, Role } from "@/lib/types";
 import { BillingBanner } from "./BillingBanner";
 import { Icon, type IconName } from "./Icon";
 import { Logo } from "./Logo";
-import { OfflineBadge, OfflineBar } from "./OfflineBar";
+import { OfflineBadge, OfflineBar, OnlinePill } from "./OfflineBar";
 import { Button } from "./ui";
 
 interface NavItem {
@@ -46,6 +46,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const groups = Array.from(items.reduce((m, i) => m.set(i.group, [...(m.get(i.group) ?? []), i]), new Map<string, NavItem[]>()));
   const initials = (user?.full_name ?? "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
   const [pending, setPending] = useState(0);
+  const [more, setMore] = useState(false);
+
+  // Téléphone : 4 écrans dans la barre du bas, le reste dans le menu « Plus »
+  const PRIMARY = ["/tableau-de-bord", "/ordres", "/demandes", "/equipements", "/planning"];
+  const bottom = PRIMARY.map((h) => ready.find((i) => i.href === h)).filter((i): i is NavItem => !!i).slice(0, 4);
+  const rest = ready.filter((i) => !bottom.includes(i));
+  const moreActive = rest.some((i) => path === i.href || path.startsWith(i.href + "/"));
+  useEffect(() => { setMore(false); }, [path]);
+  useEffect(() => {
+    if (!more) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [more]);
 
   // nombre de demandes à traiter, affiché sur « Demandes » (administrateur)
   useEffect(() => {
@@ -108,17 +122,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Téléphone : bandeau */}
-        <div className="sticky top-0 z-10 flex items-center justify-between bg-nav px-4 py-2 text-white md:hidden print:hidden">
+        <div className="sticky top-0 z-10 flex items-center justify-between bg-nav px-4 py-2.5 text-white md:hidden print:hidden">
           <Logo size={26} />
-          <OfflineBadge />
-          <button onClick={logout} className="min-h-11 px-2 text-sm underline underline-offset-4">
-            Se déconnecter
-          </button>
+          <div className="flex items-center gap-3">
+            <OnlinePill />
+            <button onClick={() => setMore(true)} aria-label="Ouvrir le menu du profil" className="flex h-11 w-11 items-center justify-center">
+              <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold">{initials}</span>
+            </button>
+          </div>
         </div>
         <main className="mx-auto w-full max-w-[88rem] min-w-0 flex-1 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 md:px-10 md:pb-12 md:pt-9 print:p-0"><OfflineBar />
           {user?.is_demo && (
-            <p role="status" className="mb-5 flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-900 print:hidden">
-              <Icon name="shield" size={17} className="shrink-0 text-sky-600" /> <span><strong>Mode démonstration</strong> : données fictives, remises à zéro chaque jour. Vous pouvez tout essayer.</span>
+            <p role="status" className="mb-4 flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 md:mb-5 md:px-4 md:py-2.5 text-sm text-sky-900 print:hidden">
+              <Icon name="shield" size={17} className="shrink-0 text-sky-600" /> <span><strong>Mode démonstration</strong> : données fictives<span className="hidden sm:inline">, remises à zéro chaque jour. Vous pouvez tout essayer.</span></span>
             </p>
           )}
           <BillingBanner />
@@ -127,19 +143,64 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Téléphone : navigation du bas */}
-      <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 flex overflow-x-auto border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-pop backdrop-blur md:hidden print:hidden">
-        {ready.map((i) => (
+      <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-pop backdrop-blur md:hidden print:hidden">
+        {bottom.map((i) => (
           <Link
             key={i.href}
             href={i.href}
             aria-current={isActive(i.href) ? "page" : undefined}
-            className={`flex min-h-16 min-w-24 flex-auto shrink-0 flex-col items-center justify-center gap-1 whitespace-nowrap px-3 text-xs ${isActive(i.href) ? "font-semibold text-accent" : "text-sub"}`}
+            className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[0.68rem] ${isActive(i.href) ? "font-bold text-accent" : "text-sub"}`}
           >
-            <Icon name={i.icon} size={21} />
-            <span className="flex items-center">{i.label}{badge(i.href)}</span>
+            <span className={`relative flex rounded-full px-4 py-1 ${isActive(i.href) ? "bg-accentsoft" : ""}`}>
+              <Icon name={i.icon} size={21} />
+              {i.href === "/demandes" && pending > 0 && <span className="absolute -right-0.5 -top-1 rounded-full bg-accent px-1.5 text-[0.62rem] font-bold leading-4 text-white">{pending}<span className="sr-only"> à traiter</span></span>}
+            </span>
+            {i.href === "/tableau-de-bord" ? "Accueil" : i.href === "/ordres" ? "Ordres" : i.label}
           </Link>
         ))}
+        <button
+          onClick={() => setMore(true)}
+          aria-haspopup="dialog"
+          className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[0.68rem] ${moreActive || more ? "font-bold text-accent" : "text-sub"}`}
+        >
+          <span className={`flex rounded-full px-4 py-1 ${moreActive || more ? "bg-accentsoft" : ""}`}><Icon name="users" size={21} /></span>
+          Plus
+        </button>
       </nav>
+
+      {/* Téléphone : menu « Plus » */}
+      {more && (
+        <div className="fixed inset-0 z-30 md:hidden print:hidden">
+          <button aria-label="Fermer le menu" onClick={() => setMore(false)} className="absolute inset-0 bg-nav/50" />
+          <div role="dialog" aria-modal="true" aria-label="Menu" className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-pop">
+            <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300" />
+            <div className="flex items-center gap-3 border-b border-line pb-3">
+              <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">{initials}</span>
+              <div className="min-w-0">
+                <div className="truncate font-semibold">{user?.full_name}</div>
+                <div className="text-sm text-sub">{user && ROLE_LABEL[user.role]}</div>
+              </div>
+            </div>
+            <ul className="py-1">
+              {rest.map((i) => (
+                <li key={i.href}>
+                  <Link href={i.href} className="flex min-h-14 items-center gap-3.5 text-[0.95rem] font-medium">
+                    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-leafsoft text-ok"><Icon name={i.icon} size={19} /></span>
+                    {i.label}
+                    <Icon name="chevron" size={18} className="ml-auto text-slate-400" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="border-t border-line pt-1">
+              <button onClick={logout} className="flex min-h-14 w-full items-center gap-3.5 text-[0.95rem] font-medium text-danger">
+                <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50"><Icon name="logout" size={19} /></span>
+                Se déconnecter
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
